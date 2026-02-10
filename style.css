@@ -5,309 +5,511 @@
 }
 
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: #f0f2f5;
-  color: #333;
+  font-family: 'Noto Sans KR', 'Google Sans', 'Segoe UI', sans-serif;
+  background: #f8f9fa;
+  color: #3c4043;
   min-height: 100vh;
 }
 
-.container {
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 40px 20px;
+/* ── 레이아웃: 사이드바 + 메인 ── */
+.app {
+  display: flex;
+  min-height: 100vh;
 }
 
+.sidebar {
+  width: 340px;
+  min-width: 340px;
+  background: #fff;
+  border-right: 1px solid #dadce0;
+  padding: 24px 20px;
+  overflow-y: auto;
+  max-height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.main-content {
+  flex: 1;
+  padding: 24px 32px;
+  overflow-y: auto;
+}
+
+/* ── 사이드바 타이틀 ── */
 h1 {
-  text-align: center;
-  margin-bottom: 24px;
-  font-size: 28px;
-  color: #1a1a2e;
+  font-size: 22px;
+  font-weight: 500;
+  color: #202124;
+  margin-bottom: 20px;
+  padding-left: 4px;
 }
 
 /* ── 할 일 입력 폼 ── */
 .todo-form {
   display: flex;
+  flex-direction: column;
   gap: 8px;
   margin-bottom: 20px;
 }
 
 .todo-form input[type="text"] {
-  flex: 1;
   padding: 10px 14px;
-  border: 2px solid #ddd;
+  border: 1px solid #dadce0;
   border-radius: 8px;
-  font-size: 15px;
-  transition: border-color 0.2s;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .todo-form input[type="text"]:focus {
   outline: none;
-  border-color: #4a6cf7;
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.15);
 }
 
 .todo-form input[type="date"] {
   padding: 10px 14px;
-  border: 2px solid #ddd;
+  border: 1px solid #dadce0;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 14px;
+  font-family: inherit;
   cursor: pointer;
 }
 
 .todo-form input[type="date"]:focus {
   outline: none;
-  border-color: #4a6cf7;
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.15);
 }
 
 .todo-form button {
   padding: 10px 20px;
-  background: #4a6cf7;
+  background: #1a73e8;
   color: white;
   border: none;
   border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
   cursor: pointer;
-  transition: background 0.2s;
-  white-space: nowrap;
+  transition: background 0.2s, box-shadow 0.2s;
 }
 
 .todo-form button:hover {
-  background: #3451c7;
+  background: #1557b0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* ── 마감 임박 섹션 ── */
+.deadline-section {
+  margin-bottom: 16px;
+}
+
+.deadline-group {
+  margin-bottom: 12px;
+}
+
+.deadline-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.deadline-group-title.urgent {
+  background: #fce8e6;
+  color: #c5221f;
+}
+
+.deadline-group-title.soon {
+  background: #fef7e0;
+  color: #e37400;
+}
+
+.deadline-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  transition: background 0.15s;
+}
+
+.deadline-item:hover {
+  background: #f1f3f4;
+}
+
+.deadline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.deadline-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deadline-date {
+  font-size: 12px;
+  color: #80868b;
+  white-space: nowrap;
+}
+
+/* ── 할 일 목록 헤더 ── */
+.todo-list-header {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #5f6368;
+  padding: 6px 8px;
+  margin-bottom: 4px;
 }
 
 /* ── 할 일 목록 ── */
 .todo-list {
   list-style: none;
-  margin-bottom: 32px;
 }
 
 .todo-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  margin-bottom: 8px;
-  border-radius: 10px;
-  background: white;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  transition: transform 0.15s, box-shadow 0.15s;
+  gap: 10px;
+  padding: 10px 10px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  transition: background 0.15s;
 }
 
 .todo-item:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  background: #f1f3f4;
 }
 
 .todo-color-dot {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .todo-text {
   flex: 1;
-  font-size: 15px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .todo-text.completed {
   text-decoration: line-through;
-  opacity: 0.5;
+  color: #80868b;
 }
 
 .todo-date {
-  font-size: 13px;
-  color: #888;
+  font-size: 12px;
+  color: #80868b;
   white-space: nowrap;
 }
 
 .todo-actions {
   display: flex;
-  gap: 6px;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.todo-item:hover .todo-actions {
+  opacity: 1;
 }
 
 .todo-actions button {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border: none;
-  border-radius: 6px;
+  border-radius: 50%;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background 0.15s;
+  background: transparent;
 }
 
 .btn-complete {
-  background: #e8f5e9;
-  color: #4caf50;
+  color: #1a73e8;
 }
 
 .btn-complete:hover {
-  background: #c8e6c9;
+  background: #e8f0fe;
 }
 
 .btn-delete {
-  background: #ffebee;
-  color: #f44336;
+  color: #c5221f;
 }
 
 .btn-delete:hover {
-  background: #ffcdd2;
+  background: #fce8e6;
 }
 
 /* ── 캘린더 ── */
 .calendar-section {
-  background: white;
-  border-radius: 14px;
-  padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #dadce0;
+  padding: 20px 24px;
+  max-width: 960px;
 }
 
 .calendar-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .calendar-header h2 {
-  font-size: 20px;
-  color: #1a1a2e;
+  font-size: 22px;
+  font-weight: 400;
+  color: #3c4043;
 }
 
 .nav-btn {
   width: 36px;
   height: 36px;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  background: white;
-  font-size: 16px;
-  font-weight: 700;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s;
-  color: #555;
+  color: #5f6368;
+  transition: background 0.15s;
 }
 
 .nav-btn:hover {
-  border-color: #4a6cf7;
-  color: #4a6cf7;
+  background: #f1f3f4;
 }
 
+.today-btn {
+  margin-left: 8px;
+  padding: 6px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  color: #3c4043;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.today-btn:hover {
+  background: #f1f3f4;
+  border-color: #c0c0c0;
+}
+
+/* ── 캘린더 그리드 ── */
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+}
+
+.calendar-head {
+  border-bottom: 1px solid #dadce0;
 }
 
 .day-name {
   text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: #999;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #70757a;
   padding: 8px 0;
 }
 
-.day-name:first-child {
-  color: #f44336;
+.day-name.sunday {
+  color: #c5221f;
 }
 
-.day-name:last-child {
-  color: #4a6cf7;
+.day-name.saturday {
+  color: #1a73e8;
 }
 
+/* ── 캘린더 날짜 셀 ── */
 .calendar-day {
-  aspect-ratio: 1;
+  min-height: 90px;
+  border-bottom: 1px solid #f1f3f4;
+  border-right: 1px solid #f1f3f4;
+  padding: 4px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding-top: 6px;
-  border-radius: 8px;
-  font-size: 14px;
-  position: relative;
   cursor: default;
-  transition: background 0.15s;
+  transition: background 0.1s;
+}
+
+.calendar-day:nth-child(7n) {
+  border-right: none;
 }
 
 .calendar-day:hover {
-  background: #f5f5f5;
-}
-
-.calendar-day.today {
-  background: #e8eafd;
-  font-weight: 700;
-}
-
-.calendar-day.other-month {
-  color: #ccc;
+  background: #f8f9fa;
 }
 
 .calendar-day .day-number {
+  font-size: 12px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   margin-bottom: 2px;
+  color: #3c4043;
+}
+
+.calendar-day.today .day-number {
+  background: #1a73e8;
+  color: #fff;
+  font-weight: 500;
+}
+
+.calendar-day.other-month .day-number {
+  color: #dadce0;
 }
 
 .calendar-day.sunday .day-number {
-  color: #f44336;
+  color: #c5221f;
 }
 
 .calendar-day.saturday .day-number {
-  color: #4a6cf7;
+  color: #1a73e8;
 }
 
-.calendar-day .dots {
+.calendar-day.today.sunday .day-number,
+.calendar-day.today.saturday .day-number,
+.calendar-day.today .day-number {
+  background: #1a73e8;
+  color: #fff;
+}
+
+/* ── 캘린더 이벤트 칩 ── */
+.event-chips {
   display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-width: 100%;
-  padding: 0 2px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  flex: 1;
 }
 
-.calendar-day .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.event-chip {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+  cursor: default;
 }
 
-/* ── 항목별 색상 팔레트 ── */
-.color-0  { background-color: #f44336; }
-.color-1  { background-color: #e91e63; }
-.color-2  { background-color: #9c27b0; }
-.color-3  { background-color: #3f51b5; }
-.color-4  { background-color: #2196f3; }
-.color-5  { background-color: #00bcd4; }
-.color-6  { background-color: #009688; }
-.color-7  { background-color: #4caf50; }
-.color-8  { background-color: #ff9800; }
-.color-9  { background-color: #795548; }
-.color-10 { background-color: #607d8b; }
-.color-11 { background-color: #ff5722; }
+.event-more {
+  font-size: 10px;
+  color: #70757a;
+  padding: 1px 6px;
+  font-weight: 500;
+}
 
-/* 반응형 */
-@media (max-width: 600px) {
-  .todo-form {
-    flex-wrap: wrap;
+/* ── 항목별 색상 팔레트 (Google Calendar 스타일) ── */
+.gc-0  { background-color: #d50000; }
+.gc-1  { background-color: #e67c73; }
+.gc-2  { background-color: #f4511e; }
+.gc-3  { background-color: #f6bf26; }
+.gc-4  { background-color: #33b679; }
+.gc-5  { background-color: #0b8043; }
+.gc-6  { background-color: #039be5; }
+.gc-7  { background-color: #3f51b5; }
+.gc-8  { background-color: #7986cb; }
+.gc-9  { background-color: #8e24aa; }
+.gc-10 { background-color: #616161; }
+.gc-11 { background-color: #a79b8e; }
+
+.dot-gc-0  { background-color: #d50000; }
+.dot-gc-1  { background-color: #e67c73; }
+.dot-gc-2  { background-color: #f4511e; }
+.dot-gc-3  { background-color: #f6bf26; }
+.dot-gc-4  { background-color: #33b679; }
+.dot-gc-5  { background-color: #0b8043; }
+.dot-gc-6  { background-color: #039be5; }
+.dot-gc-7  { background-color: #3f51b5; }
+.dot-gc-8  { background-color: #7986cb; }
+.dot-gc-9  { background-color: #8e24aa; }
+.dot-gc-10 { background-color: #616161; }
+.dot-gc-11 { background-color: #a79b8e; }
+
+/* ── 반응형 ── */
+@media (max-width: 900px) {
+  .app {
+    flex-direction: column;
   }
 
-  .todo-form input[type="text"] {
+  .sidebar {
     width: 100%;
+    min-width: auto;
+    max-height: none;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid #dadce0;
   }
 
-  .todo-form input[type="date"] {
-    flex: 1;
+  .main-content {
+    padding: 16px;
   }
 
   .calendar-day {
-    font-size: 12px;
+    min-height: 70px;
   }
 
-  .calendar-day .dot {
-    width: 5px;
-    height: 5px;
+  .event-chip {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    padding: 16px;
+  }
+
+  .calendar-section {
+    padding: 12px;
+  }
+
+  .calendar-day {
+    min-height: 56px;
+    padding: 2px;
+  }
+
+  .calendar-day .day-number {
+    font-size: 11px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .event-chip {
+    font-size: 9px;
+    padding: 1px 3px;
   }
 }

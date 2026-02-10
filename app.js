@@ -1,8 +1,8 @@
-// ── 색상 팔레트 (12색) ──
+// ── 색상 팔레트 (Google Calendar 12색) ──
 const COLORS = [
-  '#f44336', '#e91e63', '#9c27b0', '#3f51b5',
-  '#2196f3', '#00bcd4', '#009688', '#4caf50',
-  '#ff9800', '#795548', '#607d8b', '#ff5722',
+  '#d50000', '#e67c73', '#f4511e', '#f6bf26',
+  '#33b679', '#0b8043', '#039be5', '#3f51b5',
+  '#7986cb', '#8e24aa', '#616161', '#a79b8e',
 ];
 
 // ── 상태 ──
@@ -19,6 +19,8 @@ const calendarTitle = document.getElementById('calendar-title');
 const calendarDays = document.getElementById('calendar-days');
 const prevBtn = document.getElementById('prev-month');
 const nextBtn = document.getElementById('next-month');
+const todayBtn = document.getElementById('today-btn');
+const deadlineSection = document.getElementById('deadline-section');
 
 // 오늘 날짜를 기본값으로 설정
 dateInput.valueAsDate = new Date();
@@ -54,22 +56,106 @@ function save() {
 
 // ── 전체 렌더링 ──
 function render() {
+  renderDeadlines();
   renderTodoList();
   renderCalendar();
+}
+
+// ── 마감 임박 렌더링 ──
+function renderDeadlines() {
+  deadlineSection.innerHTML = '';
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const incompleteTodos = todos.filter((t) => !t.completed);
+
+  // 1일 이내 (오늘 포함 ~ 내일까지)
+  const in1Day = incompleteTodos.filter((t) => {
+    const d = parseDate(t.date);
+    const diff = d - today;
+    return diff >= 0 && diff <= 1 * 24 * 60 * 60 * 1000;
+  }).sort((a, b) => a.date.localeCompare(b.date));
+
+  // 7일 이내 (2일~7일)
+  const in7Days = incompleteTodos.filter((t) => {
+    const d = parseDate(t.date);
+    const diff = d - today;
+    return diff > 1 * 24 * 60 * 60 * 1000 && diff <= 7 * 24 * 60 * 60 * 1000;
+  }).sort((a, b) => a.date.localeCompare(b.date));
+
+  if (in1Day.length > 0) {
+    const group = document.createElement('div');
+    group.className = 'deadline-group';
+
+    const title = document.createElement('div');
+    title.className = 'deadline-group-title urgent';
+    title.textContent = '1일 이내 마감';
+    group.appendChild(title);
+
+    in1Day.forEach((todo) => {
+      group.appendChild(createDeadlineItem(todo));
+    });
+
+    deadlineSection.appendChild(group);
+  }
+
+  if (in7Days.length > 0) {
+    const group = document.createElement('div');
+    group.className = 'deadline-group';
+
+    const title = document.createElement('div');
+    title.className = 'deadline-group-title soon';
+    title.textContent = '7일 이내 마감';
+    group.appendChild(title);
+
+    in7Days.forEach((todo) => {
+      group.appendChild(createDeadlineItem(todo));
+    });
+
+    deadlineSection.appendChild(group);
+  }
+}
+
+function createDeadlineItem(todo) {
+  const item = document.createElement('div');
+  item.className = 'deadline-item';
+
+  const dot = document.createElement('span');
+  dot.className = 'deadline-dot';
+  dot.style.backgroundColor = COLORS[todo.colorIdx];
+
+  const text = document.createElement('span');
+  text.className = 'deadline-text';
+  text.textContent = todo.text;
+
+  const date = document.createElement('span');
+  date.className = 'deadline-date';
+  date.textContent = formatDate(todo.date);
+
+  item.appendChild(dot);
+  item.appendChild(text);
+  item.appendChild(date);
+
+  return item;
 }
 
 // ── 할 일 목록 렌더링 ──
 function renderTodoList() {
   todoList.innerHTML = '';
 
-  const sorted = [...todos].sort((a, b) => a.date.localeCompare(b.date));
+  const sorted = [...todos].sort((a, b) => {
+    if (a.completed !== b.completed) return a.completed ? 1 : -1;
+    return a.date.localeCompare(b.date);
+  });
 
   sorted.forEach((todo) => {
     const li = document.createElement('li');
     li.className = 'todo-item';
 
     const dot = document.createElement('span');
-    dot.className = `todo-color-dot color-${todo.colorIdx}`;
+    dot.className = 'todo-color-dot';
+    dot.style.backgroundColor = COLORS[todo.colorIdx];
 
     const text = document.createElement('span');
     text.className = `todo-text${todo.completed ? ' completed' : ''}`;
@@ -137,11 +223,12 @@ function renderCalendar() {
   const today = new Date();
   const todayStr = formatISO(today);
 
-  // 해당 월의 할 일 맵 생성 (date -> [colorIdx, ...])
+  // 미완료 항목만 캘린더에 표시
   const todoMap = {};
   todos.forEach((todo) => {
+    if (todo.completed) return;
     if (!todoMap[todo.date]) todoMap[todo.date] = [];
-    todoMap[todo.date].push(todo.colorIdx);
+    todoMap[todo.date].push(todo);
   });
 
   calendarDays.innerHTML = '';
@@ -172,7 +259,9 @@ function renderCalendar() {
   }
 }
 
-function createDayCell(day, isOtherMonth, dow, isToday, colorIdxList) {
+const MAX_VISIBLE_EVENTS = 3;
+
+function createDayCell(day, isOtherMonth, dow, isToday, todosForDay) {
   const cell = document.createElement('div');
   cell.className = 'calendar-day';
 
@@ -186,15 +275,27 @@ function createDayCell(day, isOtherMonth, dow, isToday, colorIdxList) {
   num.textContent = day;
   cell.appendChild(num);
 
-  if (colorIdxList && colorIdxList.length > 0) {
-    const dots = document.createElement('div');
-    dots.className = 'dots';
-    colorIdxList.forEach((idx) => {
-      const dot = document.createElement('span');
-      dot.className = `dot color-${idx}`;
-      dots.appendChild(dot);
+  if (todosForDay && todosForDay.length > 0) {
+    const chips = document.createElement('div');
+    chips.className = 'event-chips';
+
+    const visible = todosForDay.slice(0, MAX_VISIBLE_EVENTS);
+    visible.forEach((todo) => {
+      const chip = document.createElement('div');
+      chip.className = `event-chip gc-${todo.colorIdx}`;
+      chip.textContent = todo.text;
+      chip.title = todo.text;
+      chips.appendChild(chip);
     });
-    cell.appendChild(dots);
+
+    if (todosForDay.length > MAX_VISIBLE_EVENTS) {
+      const more = document.createElement('div');
+      more.className = 'event-more';
+      more.textContent = `+${todosForDay.length - MAX_VISIBLE_EVENTS}개 더`;
+      chips.appendChild(more);
+    }
+
+    cell.appendChild(chips);
   }
 
   return cell;
@@ -211,6 +312,11 @@ nextBtn.addEventListener('click', () => {
   renderCalendar();
 });
 
+todayBtn.addEventListener('click', () => {
+  currentDate = new Date();
+  renderCalendar();
+});
+
 // ── 유틸 ──
 function formatDate(dateStr) {
   const [y, m, d] = dateStr.split('-');
@@ -222,6 +328,11 @@ function formatISO(date) {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+function parseDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d);
 }
 
 // ── 초기 렌더링 ──
