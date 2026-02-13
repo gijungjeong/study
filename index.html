@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List & Calendar</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- 사이드바: 할 일 입력 + 목록 -->
+    <aside class="sidebar">
+      <h1>To-Do List</h1>
+
+      <form id="todo-form" class="todo-form">
+        <input type="text" id="todo-input" placeholder="할 일을 입력하세요" required>
+        <input type="date" id="todo-date" required>
+        <button type="submit">+ 추가</button>
+      </form>
+
+      <!-- 마감 임박 섹션 -->
+      <div id="deadline-section" class="deadline-section"></div>
+
+      <!-- 전체 할 일 목록 -->
+      <div class="todo-list-header">전체 할 일</div>
+      <ul id="todo-list" class="todo-list"></ul>
+    </aside>
+
+    <!-- 메인: 캘린더 -->
+    <main class="main-content">
+      <div class="calendar-section">
+        <div class="calendar-header">
+          <button id="prev-month" class="nav-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 id="calendar-title"></h2>
+          <button id="next-month" class="nav-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <button id="today-btn" class="today-btn">오늘</button>
+        </div>
+        <div class="calendar-grid calendar-head">
+          <div class="day-name sunday">일</div>
+          <div class="day-name">월</div>
+          <div class="day-name">화</div>
+          <div class="day-name">수</div>
+          <div class="day-name">목</div>
+          <div class="day-name">금</div>
+          <div class="day-name saturday">토</div>
+        </div>
+        <div id="calendar-days" class="calendar-grid calendar-days"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
