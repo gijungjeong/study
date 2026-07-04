@@ -1,0 +1,9 @@
+pymupdf
+pytesseract
+pillow
+numpy
+opencv-python-headless
+
+# Optional: better handwriting recognition, heavier (installs torch).
+# Install separately if you want --question-engine/--answer-engine easyocr:
+# pip install easyocr
