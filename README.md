@@ -24,28 +24,27 @@
 분류 임계값(`--conf-threshold`, `--stroke-cv-threshold`)은 실제 스캔 샘플에 맞춰
 `--debug-dir` 오버레이 이미지를 보며 튜닝하는 것을 권장합니다.
 
-## 설치
+## 설치 (uv)
 
 ```bash
-# Tesseract + 한국어 언어팩 (시스템 패키지)
+# Tesseract + 한국어 언어팩 (시스템 패키지, uv와 무관하게 필요)
 sudo apt-get install -y tesseract-ocr tesseract-ocr-kor
 
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-
-# (선택) 손글씨 인식 정확도를 높이고 싶다면
-pip install easyocr
+uv sync                    # 기본 의존성만 설치
+uv sync --extra easyocr    # (선택) 손글씨 인식 정확도를 높이고 싶다면 EasyOCR 포함 설치
 ```
 
 ## 사용법
 
 ```bash
-python -m pdf_answer_ocr.cli answers.pdf \
+uv run pdf-answer-ocr answers.pdf \
   --out result.json \
   --dpi 300 \
   --lang kor+eng \
   --debug-dir debug/
 ```
+
+`python -m pdf_answer_ocr.cli answers.pdf ...` 형태로도 동일하게 실행할 수 있습니다 (`uv run` 대신).
 
 - `--out result.csv` 로 지정하면 CSV로 저장됩니다.
 - `--answer-engine easyocr` 로 답안(손글씨) 영역만 EasyOCR로 인식할 수 있습니다.
@@ -79,7 +78,5 @@ python -m pdf_answer_ocr.cli answers.pdf \
 손글씨를 흉내 낸 합성 PDF(`tests/fixtures/sample.pdf`, `make_fixture.py`로 생성)를 사용합니다.
 
 ```bash
-source .venv/bin/activate
-pip install pytest
-python -m pytest tests/ -v
+uv run pytest tests/ -v
 ```
